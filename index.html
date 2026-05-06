@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>HTML Test</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: radial-gradient(circle,#0f0c29,#302b63,#24243e);
+    color:white;
+    text-align:center;
+}
+
+.container{
+    width:70%;
+    margin:auto;
+    margin-top:40px;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 20px cyan;
+}
+
+button{
+    display:block;
+    margin:10px auto;
+    padding:10px;
+    width:60%;
+    background:black;
+    color:cyan;
+    border:2px solid cyan;
+    border-radius:10px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+button:hover{
+    box-shadow:0 0 15px cyan;
+}
+
+#timer{
+    font-size:22px;
+    color:yellow;
+}
+
+.correct{background:green !important;}
+.wrong{background:red !important;}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="start">
+<h1>HTML Тест</h1>
+<input id="username" placeholder="Введите имя">
+<br><br>
+<button onclick="startQuiz()">Начать тест</button>
+</div>
+
+<div class="container" id="quiz" style="display:none;">
+<h2 id="name"></h2>
+<h3 id="question"></h3>
+<div id="answers"></div>
+<p id="timer"></p>
+</div>
+
+<div class="container" id="result" style="display:none;">
+<h1>Результат</h1>
+<p id="score"></p>
+</div>
+
+<audio id="rightSound"
+src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+
+<audio id="wrongSound"
+src="https://actions.google.com/sounds/v1/cartoon/boing.ogg"></audio>
+
+<script>
+
+const questions=[
+{q:"Что означает HTML?",a:["Hyper Text Markup Language","Home Tool Markup","Hyperlinks Text","High Text Machine"],c:0},
+{q:"HTML используется для?",a:["Создания структуры сайта","Игры","Базы данных","ОС"],c:0},
+{q:"Тег заголовка?",a:["<h1>","<p>","<img>","<br>"],c:0},
+{q:"Тег абзаца?",a:["<p>","<div>","<a>","<h3>"],c:0},
+{q:"Тег ссылки?",a:["<a>","<img>","<ul>","<table>"],c:0},
+{q:"Атрибут изображения?",a:["src","href","link","file"],c:0},
+{q:"Закрывающий тег?",a:["</tag>","<tag/>","<tag>","<end>"],c:0},
+{q:"Нормализация формы — это?",a:["Приведение структуры к стандарту","Удаление сайта","Создание цвета","Музыка"],c:0},
+{q:"HTML — язык?",a:["Разметки","Программирования","Игровой","Системный"],c:0},
+{q:"Тег списка?",a:["<ul>","<img>","<form>","<meta>"],c:0},
+{q:"Тег изображения?",a:["<img>","<picture>","<photo>","<src>"],c:0},
+{q:"Тег формы?",a:["<form>","<input>","<body>","<nav>"],c:0},
+{q:"Поле ввода?",a:["<input>","<enter>","<write>","<text>"],c:0},
+{q:"Кнопка отправки?",a:["submit","send","ok","push"],c:0},
+{q:"Тег таблицы?",a:["<table>","<tab>","<grid>","<tr>"],c:0},
+{q:"Строка таблицы?",a:["<tr>","<td>","<th>","<row>"],c:0},
+{q:"Ячейка таблицы?",a:["<td>","<cell>","<col>","<box>"],c:0},
+{q:"Основная часть страницы?",a:["<body>","<head>","<meta>","<title>"],c:0},
+{q:"Метаданные находятся в?",a:["<head>","<body>","<footer>","<section>"],c:0},
+{q:"HTML файл имеет расширение?",a:[".html",".exe",".doc",".py"],c:0}
+];
+
+let current=0;
+let score=0;
+let time=30;
+let timer;
+
+function startQuiz(){
+let user=document.getElementById("username").value;
+if(!user){alert("Введите имя");return;}
+
+document.getElementById("start").style.display="none";
+document.getElementById("quiz").style.display="block";
+document.getElementById("name").innerText="Игрок: "+user;
+
+showQuestion();
+}
+
+function showQuestion(){
+
+if(current>=questions.length){
+finish();
+return;
+}
+
+let q=questions[current];
+document.getElementById("question").innerText=q.q;
+
+let ansDiv=document.getElementById("answers");
+ansDiv.innerHTML="";
+
+q.a.forEach((ans,i)=>{
+let btn=document.createElement("button");
+btn.innerText=ans;
+btn.onclick=()=>checkAnswer(i,btn);
+ansDiv.appendChild(btn);
+});
+
+time=30;
+document.getElementById("timer").innerText="Время: "+time;
+
+timer=setInterval(()=>{
+time--;
+document.getElementById("timer").innerText="Время: "+time;
+
+if(time<=0){
+clearInterval(timer);
+current++;
+showQuestion();
+}
+},1000);
+}
+
+function checkAnswer(i,btn){
+clearInterval(timer);
+
+let q=questions[current];
+
+if(i===q.c){
+btn.classList.add("correct");
+document.getElementById("rightSound").play();
+score++;
+}else{
+btn.classList.add("wrong");
+document.getElementById("wrongSound").play();
+}
+
+setTimeout(()=>{
+current++;
+showQuestion();
+},1000);
+}
+
+function finish(){
+document.getElementById("quiz").style.display="none";
+document.getElementById("result").style.display="block";
+document.getElementById("score").innerText=
+"Правильных ответов: "+score+" из "+questions.length;
+}
+
+</script>
+
+</body>
+</html>
